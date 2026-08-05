@@ -16,8 +16,10 @@ HelpBridge is a Laravel 12 MVP for matching foreign residents who need daily-lif
 ## Setup
 
 ```bash
+cp .env.example .env
 docker compose build app
 docker compose up -d db mailpit app web node
+docker compose exec app php artisan key:generate
 docker compose exec app php artisan migrate:fresh --seed
 ```
 
@@ -56,29 +58,27 @@ Only the App service needs a public domain. Viewers access the generated public 
 
 ### App Service Variables
 
-Set these variables on the Laravel App service. Do not commit real values to Git.
+Set these variables on the Laravel App service. Railway supplies `PORT` and
+`RAILWAY_PUBLIC_DOMAIN`; the application uses both automatically. Do not commit
+real values to Git.
 
 ```dotenv
 APP_NAME=HelpBridge
 APP_ENV=production
 APP_KEY=base64:...
 APP_DEBUG=false
-APP_URL=https://your-generated-domain.up.railway.app
-
 APP_LOCALE=ja
 APP_FALLBACK_LOCALE=ja
 APP_FAKER_LOCALE=en_US
 
-DB_CONNECTION=pgsql
-DB_URL=${{Postgres.DATABASE_URL}}
-# Alternatively, DATABASE_URL=${{Postgres.DATABASE_URL}} also works.
-DB_SSLMODE=require
+DATABASE_URL=${{Postgres.DATABASE_URL}}
 
 LOG_CHANNEL=stderr
 LOG_STDERR_FORMATTER=Monolog\Formatter\JsonFormatter
 LOG_LEVEL=info
 
 SESSION_DRIVER=database
+SESSION_SECURE_COOKIE=true
 CACHE_STORE=database
 QUEUE_CONNECTION=database
 FILESYSTEM_DISK=local
@@ -117,10 +117,15 @@ php artisan serve --host=0.0.0.0 --port="${PORT}"
 4. Add a new service from the GitHub repository and select the `main` branch.
 5. Add the App service variables listed above.
 6. In the App service Networking settings, generate a public domain.
-7. Set `APP_URL` to the generated public URL.
-8. Deploy. Future pushes to `main` will trigger automatic deployments.
+7. Deploy. Future pushes to `main` will trigger automatic deployments.
 
 Railway will use the root `Dockerfile`, run `railway/predeploy.sh`, and then start the app with `railway/start.sh`.
+
+`APP_URL` is optional on Railway: when it is absent, HelpBridge builds the URL
+from Railway's `RAILWAY_PUBLIC_DOMAIN`. Set `APP_URL` explicitly only when using
+a custom domain. The database configuration also accepts Railway's individual
+`PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER`, and `PGPASSWORD` variables when a
+`DATABASE_URL` reference is not used.
 
 ### Migrations
 

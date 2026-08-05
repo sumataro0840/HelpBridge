@@ -3,6 +3,7 @@ builder = "DOCKERFILE"
 dockerfilePath = "Dockerfile"
 
 [deploy]
+preDeployCommand = "sh railway/predeploy.sh"
 startCommand = "sh railway/start.sh"
 healthcheckPath = "/up"
 healthcheckTimeout = 300

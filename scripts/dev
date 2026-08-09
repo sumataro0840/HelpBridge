@@ -1,0 +1,45 @@
+#!/usr/bin/env sh
+
+set -eu
+
+app_url="${HELPBRIDGE_URL:-http://localhost:8080}"
+
+if [ ! -f .env ]; then
+    cp .env.example .env
+fi
+
+docker compose up -d db mailpit app web node
+
+if [ ! -f vendor/autoload.php ]; then
+    docker compose exec -T app composer install
+fi
+
+if grep -q '^APP_KEY=$' .env; then
+    docker compose exec -T app php artisan key:generate
+fi
+
+docker compose exec -T app php artisan migrate --force
+
+printf 'Waiting for HelpBridge at %s' "$app_url"
+attempt=0
+until curl --fail --silent --output /dev/null "$app_url"; do
+    attempt=$((attempt + 1))
+
+    if [ "$attempt" -ge 60 ]; then
+        printf '\nHelpBridge did not become ready. Check: docker compose logs\n' >&2
+        exit 1
+    fi
+
+    printf '.'
+    sleep 1
+done
+printf '\nOpening HelpBridge in your browser.\n'
+
+if command -v xdg-open >/dev/null 2>&1; then
+    xdg-open "$app_url" >/dev/null 2>&1 &
+elif command -v open >/dev/null 2>&1; then
+    open "$app_url"
+else
+    printf 'Could not find xdg-open or open. Open %s manually.\n' "$app_url" >&2
+    exit 1
+fi

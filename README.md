@@ -23,6 +23,16 @@ docker compose exec app php artisan key:generate
 docker compose exec app php artisan migrate:fresh --seed
 ```
 
+For subsequent development sessions, start the containers and open the app in
+your default browser with:
+
+```bash
+./scripts/dev
+```
+
+On the first run, this command also creates `.env`, installs Composer
+dependencies, generates the application key, and runs pending migrations.
+
 Open the app:
 
 - App: http://localhost:8080

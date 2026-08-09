@@ -44,6 +44,54 @@ Seed users:
 - `test@example.com` / `password`
 - `helper@example.com` / `password`
 
+## iOS App Development
+
+iOS アプリは Laravel API をバックエンドとして使う SwiftUI クライアントです。
+Swift ソースは `ios/HelpBridgeiOS` にあります。
+
+### 1. Laravel API を起動する
+
+まず Docker で Laravel 側を起動します。
+
+```bash
+cd /Users/kazuki/develop/App/HelpBridge
+docker compose up -d db mailpit app web node
+```
+
+API は次の URL で待ち受けます。
+
+- Web: http://localhost:8080
+- API: http://127.0.0.1:8080/api
+- Mailpit: http://localhost:8025
+
+### 2. Xcode プロジェクトを作成する
+
+Xcode で新しい iOS App プロジェクトを作成します。
+
+1. `File > New > Project...` を選ぶ
+2. `iOS > App` を選ぶ
+3. Product Name に `HelpBridgeiOS` を入力する
+4. Interface は `SwiftUI` を選ぶ
+5. Language は `Swift` を選ぶ
+6. 保存先に `/Users/kazuki/develop/App/HelpBridge/ios` を選ぶ
+
+作成後、生成されたプロジェクトに `ios/HelpBridgeiOS/*.swift` を追加します。
+既存のテンプレート `ContentView.swift` は不要です。
+
+### 3. シミュレータで実行する
+
+Xcode で `HelpBridgeiOS` ターゲットを選び、iPhone シミュレータを選択して Run します。
+ログイン画面では次の seed ユーザーを使えます。
+
+```text
+test@example.com / password
+helper@example.com / password
+```
+
+シミュレータでは `http://127.0.0.1:8080/api` が Mac 上の Docker に接続されます。
+実機 iPhone で確認する場合は、`ios/HelpBridgeiOS/APIClient.swift` の `baseURL` を Mac の LAN IP に変更してください。
+例: `http://192.168.1.10:8080/api`
+
 ## Common Commands
 
 ```bash

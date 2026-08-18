@@ -15,9 +15,13 @@ class ReviewPolicy
         $isParticipant = $helpRequest->requester_id === $user->id
             || $helpRequest->matchedApplication?->helper_id === $user->id;
 
+        $hasReviewed = $helpRequest->relationLoaded('reviews')
+            ? $helpRequest->reviews->contains('reviewer_id', $user->id)
+            : $helpRequest->reviews()->where('reviewer_id', $user->id)->exists();
+
         return $helpRequest->status === HelpRequest::STATUS_COMPLETED
             && $isParticipant
-            && ! $helpRequest->reviews()->where('reviewer_id', $user->id)->exists();
+            && ! $hasReviewed;
     }
 
     public function update(User $user, Review $review): bool

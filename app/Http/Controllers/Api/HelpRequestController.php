@@ -14,9 +14,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 class HelpRequestController extends Controller
 {
-    public function __construct(private readonly HelpRequestService $helpRequests)
-    {
-    }
+    public function __construct(private readonly HelpRequestService $helpRequests) {}
 
     public function index(Request $request): AnonymousResourceCollection
     {
@@ -38,12 +36,12 @@ class HelpRequestController extends Controller
             ->setStatusCode(Response::HTTP_CREATED);
     }
 
-    public function show(HelpRequest $helpRequest): HelpRequestResource
+    public function show(Request $request, HelpRequest $helpRequest): HelpRequestResource
     {
         $this->authorize('view', $helpRequest);
 
         return new HelpRequestResource(
-            $helpRequest->load(['requester', 'matchedApplication.helper', 'reviews.reviewer', 'reviews.reviewee'])
+            $this->loadDetails($helpRequest, $request)
         );
     }
 
@@ -63,12 +61,25 @@ class HelpRequestController extends Controller
         return response()->noContent();
     }
 
-    public function complete(HelpRequest $helpRequest): HelpRequestResource
+    public function complete(Request $request, HelpRequest $helpRequest): HelpRequestResource
     {
         $this->authorize('complete', $helpRequest);
 
         return new HelpRequestResource(
-            $this->helpRequests->complete($helpRequest)->load('requester')
+            $this->loadDetails($this->helpRequests->complete($helpRequest), $request)
         );
+    }
+
+    private function loadDetails(HelpRequest $helpRequest, Request $request): HelpRequest
+    {
+        return $helpRequest->load([
+            'requester',
+            'matchedApplication.helper',
+            'reviews.reviewer',
+            'reviews.reviewee',
+            'applications' => fn ($query) => $query
+                ->where('helper_id', $request->user()->id)
+                ->with(['helper', 'helpRequest']),
+        ]);
     }
 }

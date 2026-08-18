@@ -119,4 +119,10 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    'api_tokens' => [
+        // Set to 0 for non-expiring tokens. Mobile clients should normally use
+        // a finite lifetime and ask the user to sign in again after expiry.
+        'expiration_days' => env('API_TOKEN_EXPIRATION_DAYS', 365),
+    ],
+
 ];

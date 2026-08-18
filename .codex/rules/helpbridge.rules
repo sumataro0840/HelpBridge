@@ -1,0 +1,86 @@
+# Safe, repeatable local checks may run outside the sandbox without prompting.
+prefix_rule(
+    pattern = ["npm", "run", ["typecheck", "build"]],
+    decision = "allow",
+    justification = "Runs a repository-defined non-publishing web verification command.",
+    match = ["npm run typecheck", "npm run build"],
+)
+
+prefix_rule(
+    pattern = ["npm", "--prefix", "mobile", "run", ["typecheck", "doctor", "export"]],
+    decision = "allow",
+    justification = "Runs a repository-defined non-publishing mobile verification command.",
+    match = ["npm --prefix mobile run typecheck", "npm --prefix mobile run export"],
+)
+
+prefix_rule(
+    pattern = ["docker", "compose", "exec", "-T", "app", "php", "artisan", "test"],
+    decision = "allow",
+    justification = "Runs the HelpBridge automated test suite in its documented container.",
+    match = ["docker compose exec -T app php artisan test"],
+)
+
+prefix_rule(
+    pattern = ["docker", "build", "--tag", "helpbridge-railway-check", "."],
+    decision = "allow",
+    justification = "Builds the repository's local Railway verification image without publishing it.",
+    match = ["docker build --tag helpbridge-railway-check ."],
+)
+
+# Commands that mutate external systems or may change dependency state remain
+# visible approval points during a long-running session.
+prefix_rule(
+    pattern = ["railway", ["up", "redeploy"]],
+    decision = "prompt",
+    justification = "This changes the externally hosted Railway service.",
+    match = ["railway up", "railway redeploy"],
+)
+
+prefix_rule(
+    pattern = ["eas", "build"],
+    decision = "prompt",
+    justification = "A remote mobile build can consume quota and create signed artifacts.",
+    match = ["eas build --platform all"],
+)
+
+prefix_rule(
+    pattern = ["npx", "eas-cli@latest", "build"],
+    decision = "prompt",
+    justification = "A remote mobile build can consume quota and create signed artifacts.",
+    match = ["npx eas-cli@latest build --platform all --profile production"],
+)
+
+prefix_rule(
+    pattern = ["npx", "eas-cli@latest", "env:set"],
+    decision = "prompt",
+    justification = "This changes environment configuration stored in the external Expo project.",
+    match = ["npx eas-cli@latest env:set --name EXPO_PUBLIC_API_URL --value https://example.com/api --environment production --visibility plaintext"],
+)
+
+prefix_rule(
+    pattern = ["eas", "submit"],
+    decision = "prompt",
+    justification = "Submitting changes an external app-store workflow.",
+    match = ["eas submit --platform ios"],
+)
+
+prefix_rule(
+    pattern = ["git", "reset", "--hard"],
+    decision = "forbidden",
+    justification = "Use a non-destructive diff-aware revert after explicit user direction.",
+    match = ["git reset --hard"],
+)
+
+prefix_rule(
+    pattern = ["git", "clean"],
+    decision = "forbidden",
+    justification = "Inspect untracked files and remove only explicit targets after user approval.",
+    match = ["git clean -fd"],
+)
+
+prefix_rule(
+    pattern = ["rm", ["-rf", "-fr"]],
+    decision = "forbidden",
+    justification = "Use a recoverable or explicit-target removal workflow instead.",
+    match = ["rm -rf build"],
+)

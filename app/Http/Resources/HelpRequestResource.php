@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Models\Review;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -40,6 +41,22 @@ class HelpRequestResource extends JsonResource
                 ] : null,
             ] : null),
             'reviews' => ReviewResource::collection($this->whenLoaded('reviews')),
+            'current_user_application' => $this->whenLoaded(
+                'applications',
+                fn () => $this->applications->isNotEmpty()
+                    ? (new ApplicationResource($this->applications->first()))->resolve($request)
+                    : null,
+            ),
+            'permissions' => [
+                'update' => $request->user()?->can('update', $this->resource) ?? false,
+                'delete' => $request->user()?->can('delete', $this->resource) ?? false,
+                'complete' => $request->user()?->can('complete', $this->resource) ?? false,
+                'apply' => $this->resource->relationLoaded('applications')
+                    && ($request->user()?->can('apply', $this->resource) ?? false),
+                'view_applications' => $request->user()?->can('viewApplications', $this->resource) ?? false,
+                'review' => $this->resource->relationLoaded('reviews')
+                    && ($request->user()?->can('create', [Review::class, $this->resource]) ?? false),
+            ],
         ];
     }
 }

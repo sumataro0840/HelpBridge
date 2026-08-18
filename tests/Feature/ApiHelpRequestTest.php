@@ -30,7 +30,15 @@ class ApiHelpRequestTest extends TestCase
             ->getJson('/api/help-requests/'.$helpRequest->id)
             ->assertOk()
             ->assertJsonPath('data.title', 'City office support')
-            ->assertJsonPath('data.requester.uid', $requester->uid);
+            ->assertJsonPath('data.requester.uid', $requester->uid)
+            ->assertJsonPath('data.permissions.update', false)
+            ->assertJsonPath('data.permissions.delete', false);
+
+        $this->withTokenFor($requester)
+            ->getJson('/api/help-requests/'.$helpRequest->id)
+            ->assertOk()
+            ->assertJsonPath('data.permissions.update', true)
+            ->assertJsonPath('data.permissions.delete', true);
     }
 
     public function test_authenticated_user_can_create_help_request(): void
@@ -62,6 +70,17 @@ class ApiHelpRequestTest extends TestCase
     public function test_help_request_api_requires_authentication(): void
     {
         $this->getJson('/api/help-requests')->assertUnauthorized();
+    }
+
+    public function test_api_uses_requested_supported_locale(): void
+    {
+        $requester = User::factory()->create(['preferred_locale' => 'en']);
+
+        $this->withTokenFor($requester)
+            ->withHeader('X-HelpBridge-Locale', 'ja')
+            ->postJson('/api/logout')
+            ->assertOk()
+            ->assertJsonPath('message', 'ログアウトしました。');
     }
 
     private function withTokenFor(User $user): self

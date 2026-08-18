@@ -40,9 +40,13 @@ class HelpRequestPolicy
 
     public function apply(User $user, HelpRequest $helpRequest): bool
     {
+        $hasApplied = $helpRequest->relationLoaded('applications')
+            ? $helpRequest->applications->contains('helper_id', $user->id)
+            : $helpRequest->applications()->where('helper_id', $user->id)->exists();
+
         return $helpRequest->status === HelpRequest::STATUS_OPEN
             && $helpRequest->requester_id !== $user->id
-            && ! $helpRequest->applications()->where('helper_id', $user->id)->exists();
+            && ! $hasApplied;
     }
 
     public function viewApplications(User $user, HelpRequest $helpRequest): bool

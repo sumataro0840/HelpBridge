@@ -9,10 +9,14 @@ use App\Http\Controllers\MessageController;
 use App\Http\Controllers\MyProfileController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\SpaController;
 use App\Http\Controllers\UserProfileController;
 use Illuminate\Support\Facades\Route;
 
-Route::redirect('/', '/help-requests');
+Route::redirect('/', '/app');
+Route::get('/app/{path?}', SpaController::class)
+    ->where('path', '.*')
+    ->name('spa');
 
 Route::get('/dashboard', DashboardController::class)->middleware(['auth', 'verified'])->name('dashboard');
 

@@ -12,6 +12,27 @@ use Illuminate\Database\Eloquent\Collection;
 class UserProfileService
 {
     /**
+     * @param  array<string, mixed>  $data
+     */
+    public function update(User $user, array $data): User
+    {
+        $data['languages'] = implode(', ', $data['languages'] ?? []);
+        $data['social_links'] = collect($data['social_links'] ?? [])
+            ->filter(fn (?string $url): bool => filled($url))
+            ->all();
+
+        $user->fill($data);
+
+        if ($user->isDirty('email')) {
+            $user->email_verified_at = null;
+        }
+
+        $user->save();
+
+        return $user->refresh();
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function publicProfile(User $user, ?User $viewer = null): array
@@ -91,7 +112,7 @@ class UserProfileService
     }
 
     /**
-     * @param array<string, string> $socialLinks
+     * @param  array<string, string>  $socialLinks
      * @return list<array{service: string, label: string, url: string}>
      */
     private function formatSocialLinks(array $socialLinks): array

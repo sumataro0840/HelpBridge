@@ -20,6 +20,8 @@ export interface User {
     residence_prefecture: string | null;
     languages: string[];
     bio: string | null;
+    avatar_url: string | null;
+    header_url: string | null;
     social_links: Record<string, string>;
     created_at?: string;
 }
@@ -30,6 +32,8 @@ export interface UserSummary {
     name: string;
     role: string;
     bio: string | null;
+    avatar_url: string | null;
+    header_url: string | null;
     languages: string[];
     residence_prefecture: string | null;
     followers_count: number;
@@ -92,6 +96,8 @@ export interface PublicProfile {
     name: string;
     role: string;
     bio: string | null;
+    avatar_url: string | null;
+    header_url: string | null;
     created_at: string;
     supported_languages: string[];
     residence_prefecture: string | null;
@@ -101,6 +107,10 @@ export interface PublicProfile {
         review_count: number;
         average_rating: number | null;
         public_messages_count: number;
+        help_requests_count: number;
+        applications_count: number;
+        tweets_count: number;
+        received_likes_count: number;
         following_count: number;
         followers_count: number;
     };
@@ -108,6 +118,9 @@ export interface PublicProfile {
         edit: boolean;
         follow: boolean;
         is_following: boolean;
+        block: boolean;
+        report: boolean;
+        is_blocked: boolean;
     };
 }
 

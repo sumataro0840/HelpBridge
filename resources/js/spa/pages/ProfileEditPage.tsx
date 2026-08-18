@@ -33,6 +33,8 @@ export function ProfileEditPage() {
     const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
     const [saved, setSaved] = useState(false);
     const [reloadKey, setReloadKey] = useState(0);
+    const [avatar, setAvatar] = useState<File | null>(null);
+    const [header, setHeader] = useState<File | null>(null);
 
     useEffect(() => {
         const controller = new AbortController();
@@ -88,12 +90,14 @@ export function ProfileEditPage() {
         setFieldErrors({});
 
         try {
-            const response = await api.updateCurrentProfile(form);
+            const response = await api.updateCurrentProfile(form, avatar, header);
             setForm(profileForm(response.data));
             setOptions(response.options);
             setLocale(response.data.preferred_locale ?? form.preferred_locale);
             await refreshUser();
             setSaved(true);
+            setAvatar(null);
+            setHeader(null);
         } catch (caught) {
             if (caught instanceof ApiError && caught.status === 422) {
                 setFieldErrors(caught.fields);
@@ -219,6 +223,15 @@ export function ProfileEditPage() {
                         className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
                     />
                 </ProfileField>
+
+                <div className="grid gap-5 sm:grid-cols-2">
+                    <ProfileField label={t('profile_avatar')} error={fieldError('avatar')}>
+                        <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setAvatar(event.target.files?.[0] ?? null)} className="mt-1 block w-full text-sm text-gray-600" />
+                    </ProfileField>
+                    <ProfileField label={t('profile_header')} error={fieldError('header')}>
+                        <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setHeader(event.target.files?.[0] ?? null)} className="mt-1 block w-full text-sm text-gray-600" />
+                    </ProfileField>
+                </div>
 
                 <fieldset>
                     <legend className="text-sm font-medium text-gray-700">{t('social_links')}</legend>

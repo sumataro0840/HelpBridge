@@ -62,6 +62,33 @@ export function ProfileDetailPage() {
         }
     };
 
+    const blockUser = async () => {
+        if (!result || !window.confirm(t('confirm_block_user'))) return;
+        setActing(true);
+        try {
+            await api.blockUser(result.data.uid);
+            window.location.assign('/profiles');
+        } catch {
+            setError(t('unexpected_error'));
+            setActing(false);
+        }
+    };
+
+    const reportUser = async () => {
+        if (!result) return;
+        const details = window.prompt(t('report_details_prompt'));
+        if (details === null) return;
+        setActing(true);
+        try {
+            await api.reportUser(result.data.uid, 'other', details);
+            setMessageKey('report_received');
+        } catch {
+            setError(t('unexpected_error'));
+        } finally {
+            setActing(false);
+        }
+    };
+
     if (loading && !result) return <LoadingState />;
     if (error && !result) return <ErrorState message={error} retry={() => setReloadKey((key) => key + 1)} />;
     if (!result) return <ErrorState message={t('profile_not_found')} />;
@@ -76,11 +103,11 @@ export function ProfileDetailPage() {
             </Link>
 
             <section className="mt-4 overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
-                <div className="h-28 bg-blue-600" />
+                {profile.header_url ? <img src={profile.header_url} alt="" className="h-28 w-full object-cover" /> : <div className="h-28 bg-blue-600" />}
                 <div className="px-5 pb-6">
-                    <div className="-mt-10 flex h-20 w-20 items-center justify-center rounded-full border-4 border-white bg-gray-100 text-2xl font-bold text-gray-700">
-                        {profile.name.slice(0, 1)}
-                    </div>
+                    {profile.avatar_url
+                        ? <img src={profile.avatar_url} alt="" className="-mt-10 h-20 w-20 rounded-full border-4 border-white object-cover" />
+                        : <div className="-mt-10 flex h-20 w-20 items-center justify-center rounded-full border-4 border-white bg-gray-100 text-2xl font-bold text-gray-700">{profile.name.slice(0, 1)}</div>}
 
                     <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                         <div>
@@ -93,7 +120,7 @@ export function ProfileDetailPage() {
                             </Link>
                         )}
                         {profile.permissions.follow && (
-                            <button
+                            <div className="flex flex-wrap gap-2"><button
                                 type="button"
                                 disabled={acting}
                                 onClick={() => void toggleFollow()}
@@ -101,6 +128,8 @@ export function ProfileDetailPage() {
                             >
                                 {t(profile.permissions.is_following ? 'following_state' : 'follow')}
                             </button>
+                            <button type="button" disabled={acting} onClick={() => void blockUser()} className="rounded-md border border-red-300 px-4 py-2 text-sm font-semibold text-red-700">{t('block_user')}</button>
+                            <button type="button" disabled={acting} onClick={() => void reportUser()} className="rounded-md border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700">{t('report_user')}</button></div>
                         )}
                     </div>
 
@@ -121,6 +150,10 @@ export function ProfileDetailPage() {
                             <Statistic label={t('completed_count')} value={statistics.completed_count} />
                             <Statistic label={t('review_count')} value={statistics.review_count} />
                             <Statistic label={t('average_rating')} value={statistics.average_rating ?? t('no_rating')} />
+                            <Statistic label={t('my_help_requests')} value={statistics.help_requests_count} />
+                            <Statistic label={t('my_applications')} value={statistics.applications_count} />
+                            <Statistic label={t('post_count')} value={statistics.tweets_count} />
+                            <Statistic label={t('received_likes')} value={statistics.received_likes_count} />
                         </dl>
                     </div>
 

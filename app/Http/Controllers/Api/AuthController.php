@@ -96,7 +96,10 @@ class AuthController extends Controller
             'residence_prefecture' => $user->residence_prefecture,
             'languages' => $user->languageList(),
             'bio' => $user->bio,
+            'avatar_url' => $user->avatarUrl(),
+            'header_url' => $user->headerUrl(),
             'social_links' => $user->publicSocialLinks(),
+            'created_at' => $user->created_at?->toISOString(),
         ];
     }
 }

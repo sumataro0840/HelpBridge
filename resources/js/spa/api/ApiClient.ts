@@ -135,8 +135,26 @@ export class ApiClient {
         return data;
     }
 
-    async updateCurrentProfile(payload: ProfileUpdatePayload): Promise<CurrentProfileResponse> {
-        const { data } = await this.http.patch<CurrentProfileResponse>('/profile', payload, this.config());
+    async updateCurrentProfile(payload: ProfileUpdatePayload, avatar?: File | null, header?: File | null): Promise<CurrentProfileResponse> {
+        if (!avatar && !header) {
+            const { data } = await this.http.patch<CurrentProfileResponse>('/profile', payload, this.config());
+            return data;
+        }
+
+        const form = new FormData();
+        form.append('_method', 'PATCH');
+        Object.entries(payload).forEach(([key, value]) => {
+            if (Array.isArray(value)) value.forEach((item) => form.append(`${key}[]`, item));
+            else if (typeof value === 'object') Object.entries(value).forEach(([nested, item]) => form.append(`${key}[${nested}]`, String(item)));
+            else form.append(key, value);
+        });
+        if (avatar) form.append('avatar', avatar);
+        if (header) form.append('header', header);
+        const config = this.config();
+        const { data } = await this.http.post<CurrentProfileResponse>('/profile', form, {
+            ...config,
+            headers: { ...config.headers, 'Content-Type': 'multipart/form-data' },
+        });
         return data;
     }
 
@@ -147,6 +165,14 @@ export class ApiClient {
             this.config(),
         );
         return data.data;
+    }
+
+    async blockUser(uid: string): Promise<void> {
+        await this.http.put(`/profiles/${encodeURIComponent(uid)}/block`, undefined, this.config());
+    }
+
+    async reportUser(uid: string, reason: string, details?: string): Promise<void> {
+        await this.http.post(`/profiles/${encodeURIComponent(uid)}/reports`, { reason, details }, this.config());
     }
 
     async listHelpRequests(

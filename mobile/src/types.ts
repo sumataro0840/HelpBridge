@@ -12,7 +12,67 @@ export interface User {
   residence_prefecture: string | null;
   languages: string[];
   bio: string | null;
+  avatar_url: string | null;
+  header_url: string | null;
+  social_links: Record<string, string>;
+  created_at?: string;
 }
+
+export interface UserSummary {
+  id: number;
+  uid: string;
+  name: string;
+  role: string;
+  bio: string | null;
+  avatar_url: string | null;
+  header_url: string | null;
+  languages: string[];
+  residence_prefecture: string | null;
+  followers_count: number;
+  following_count: number;
+}
+
+export interface PublicProfile extends UserSummary {
+  created_at: string;
+  supported_languages: string[];
+  social_links: Array<{ service: string; label: string; url: string }>;
+  statistics: {
+    completed_count: number;
+    review_count: number;
+    average_rating: number | null;
+    public_messages_count: number;
+    help_requests_count: number;
+    applications_count: number;
+    tweets_count: number;
+    received_likes_count: number;
+    following_count: number;
+    followers_count: number;
+  };
+  permissions: {
+    edit: boolean;
+    follow: boolean;
+    is_following: boolean;
+    block: boolean;
+    report: boolean;
+    is_blocked: boolean;
+  };
+}
+
+export interface ProfileOptions {
+  languages: string[];
+  locales: Record<LocaleCode, string>;
+  prefectures: string[];
+}
+
+export interface CurrentProfileResponse extends ResourceResponse<User> {
+  options: ProfileOptions;
+}
+
+export interface ProfileSearchResponse extends PaginatedResponse<UserSummary> {
+  recommended: UserSummary[];
+}
+
+export type ReportReason = 'spam' | 'harassment' | 'impersonation' | 'inappropriate_content' | 'other';
 
 export interface Requester {
   id: number;

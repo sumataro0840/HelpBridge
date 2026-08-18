@@ -8,11 +8,13 @@ use App\Models\HelpRequest;
 use App\Models\Message;
 use App\Models\Review;
 use App\Models\Tweet;
+use App\Models\UserReport;
 use App\Policies\ApplicationPolicy;
 use App\Policies\HelpRequestPolicy;
 use App\Policies\MessagePolicy;
 use App\Policies\ReviewPolicy;
 use App\Policies\TweetPolicy;
+use App\Policies\UserReportPolicy;
 use App\Services\ApiTokenService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
@@ -49,5 +51,6 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Message::class, MessagePolicy::class);
         Gate::policy(Review::class, ReviewPolicy::class);
         Gate::policy(Tweet::class, TweetPolicy::class);
+        Gate::policy(UserReport::class, UserReportPolicy::class);
     }
 }

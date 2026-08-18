@@ -8,6 +8,8 @@ use App\Models\Message;
 use App\Models\Review;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class ApiProfileTest extends TestCase
@@ -156,6 +158,113 @@ class ApiProfileTest extends TestCase
             ->postJson('/api/profiles/'.$viewer->uid.'/follow')
             ->assertUnprocessable()
             ->assertJsonValidationErrors('follow');
+    }
+
+    public function test_user_can_list_followers_and_following(): void
+    {
+        $viewer = User::factory()->create(['uid' => 'viewer_user']);
+        $target = User::factory()->create(['uid' => 'target_user']);
+        $follower = User::factory()->create(['uid' => 'follower_user']);
+        $following = User::factory()->create(['uid' => 'following_user']);
+        $follower->following()->attach($target);
+        $target->following()->attach($following);
+
+        $this->withTokenFor($viewer)
+            ->getJson('/api/profiles/'.$target->uid.'/followers')
+            ->assertOk()
+            ->assertJsonPath('data.0.uid', 'follower_user');
+
+        $this->withTokenFor($viewer)
+            ->getJson('/api/profiles/'.$target->uid.'/following')
+            ->assertOk()
+            ->assertJsonPath('data.0.uid', 'following_user');
+    }
+
+    public function test_blocking_removes_follows_and_hides_profiles_from_both_users(): void
+    {
+        $viewer = User::factory()->create(['uid' => 'viewer_user']);
+        $target = User::factory()->create(['uid' => 'target_user']);
+        $viewer->following()->attach($target);
+        $target->following()->attach($viewer);
+
+        $this->withTokenFor($viewer)
+            ->putJson('/api/profiles/'.$target->uid.'/block')
+            ->assertOk()
+            ->assertJsonPath('data.blocked', true);
+
+        $this->assertTrue($viewer->hasBlocked($target));
+        $this->assertFalse($viewer->isFollowing($target));
+        $this->assertFalse($target->isFollowing($viewer));
+
+        $this->withTokenFor($viewer)->getJson('/api/profiles/'.$target->uid)->assertNotFound();
+        $this->withTokenFor($target)->getJson('/api/profiles/'.$viewer->uid)->assertNotFound();
+        $this->withTokenFor($viewer)->getJson('/api/profiles?q=target')->assertJsonMissing(['uid' => 'target_user']);
+        $this->withTokenFor($viewer)
+            ->getJson('/api/profile/blocked-users')
+            ->assertOk()
+            ->assertJsonPath('data.0.uid', 'target_user');
+
+        $this->withTokenFor($viewer)
+            ->deleteJson('/api/profiles/'.$target->uid.'/block')
+            ->assertOk()
+            ->assertJsonPath('data.blocked', false);
+        $this->withTokenFor($viewer)->getJson('/api/profiles/'.$target->uid)->assertOk();
+    }
+
+    public function test_user_can_report_another_user_but_not_self(): void
+    {
+        $viewer = User::factory()->create(['uid' => 'viewer_user']);
+        $target = User::factory()->create(['uid' => 'target_user']);
+
+        $this->withTokenFor($viewer)
+            ->postJson('/api/profiles/'.$target->uid.'/reports', [
+                'reason' => 'harassment',
+                'details' => 'Repeated unwanted contact.',
+            ])
+            ->assertCreated()
+            ->assertJsonPath('data.status', 'pending');
+
+        $this->assertDatabaseHas('user_reports', [
+            'reporter_id' => $viewer->id,
+            'reported_user_id' => $target->id,
+            'reason' => 'harassment',
+        ]);
+
+        $this->withTokenFor($viewer)
+            ->postJson('/api/profiles/'.$viewer->uid.'/reports', ['reason' => 'spam'])
+            ->assertForbidden();
+    }
+
+    public function test_user_can_upload_profile_images(): void
+    {
+        Storage::fake('public');
+        $user = User::factory()->create();
+
+        $token = 'profile-token-'.$user->id;
+        $user->forceFill(['remember_token' => hash('sha256', $token)])->save();
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', true);
+
+        $response = $this->withHeader('Authorization', 'Bearer '.$token)
+            ->post('/api/profile', [
+                '_method' => 'PATCH',
+                'name' => $user->name,
+                'uid' => $user->uid,
+                'email' => $user->email,
+                'preferred_locale' => 'ja',
+                'residence_prefecture' => '東京都',
+                'languages' => ['日本語'],
+                'bio' => 'Profile with images.',
+                'social_links' => [],
+                'avatar' => UploadedFile::fake()->createWithContent('avatar.png', $png),
+                'header' => UploadedFile::fake()->createWithContent('header.png', $png),
+            ], ['Accept' => 'application/json']);
+
+        $response->assertOk()->assertJsonPath('data.bio', 'Profile with images.');
+        $user->refresh();
+        Storage::disk('public')->assertExists($user->avatar_path);
+        Storage::disk('public')->assertExists($user->header_path);
+        $this->assertNotNull($response->json('data.avatar_url'));
+        $this->assertNotNull($response->json('data.header_url'));
     }
 
     public function test_profile_api_requires_authentication(): void

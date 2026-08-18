@@ -19,6 +19,8 @@ class CurrentUserProfileResource extends JsonResource
             'residence_prefecture' => $this->residence_prefecture,
             'languages' => $this->languageList(),
             'bio' => $this->bio,
+            'avatar_url' => $this->avatarUrl(),
+            'header_url' => $this->headerUrl(),
             'social_links' => $this->publicSocialLinks(),
             'created_at' => $this->created_at?->toISOString(),
         ];

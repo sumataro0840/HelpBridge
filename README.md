@@ -24,6 +24,11 @@ docker compose up -d db mailpit app web node
 docker compose exec app php artisan key:generate
 docker compose exec app php artisan migrate:fresh --seed
 ```
+```bash
+docker compose up -d
+cd mobile
+npx expo start --go --ios
+```
 
 For subsequent development sessions, start the containers and open the app in
 your default browser with:

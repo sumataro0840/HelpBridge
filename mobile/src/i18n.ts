@@ -52,6 +52,11 @@ const translations = {
     statusMatched: 'マッチ済み',
     statusCompleted: '完了',
     statusClosed: '終了',
+    profiles: 'プロフィール', profileSearch: 'プロフィールを検索', search: '検索', editProfile: 'プロフィール編集', save: '保存', saved: '保存しました。',
+    bio: '自己紹介', supportedLanguages: '使用可能言語', residence: '居住地', socialLinks: 'SNS連携', avatar: 'アイコン', header: 'ヘッダー', chooseImage: '画像を選択',
+    followers: 'フォロワー', following: 'フォロー中', activity: '活動実績', completedCount: '完了', reviews: 'レビュー', averageRating: '平均評価', requestsPosted: '依頼投稿', applicationsCount: '応募', posts: '投稿', likes: '獲得いいね',
+    follow: 'フォロー', unfollow: 'フォロー解除', block: 'ブロック', unblock: 'ブロック解除', report: '報告', reportReason: '報告理由', reportDetails: '詳細（任意）', reportSent: '報告を送信しました。', confirmBlock: 'このユーザーをブロックしますか？', noProfiles: 'プロフィールが見つかりません。', noBio: '自己紹介はまだありません。', cancel: 'キャンセル',
+    reasonSpam: 'スパム', reasonHarassment: '嫌がらせ', reasonImpersonation: 'なりすまし', reasonContent: '不適切な内容', reasonOther: 'その他', blockedUsers: 'ブロック中のユーザー',
   },
   en: {
     appName: 'HelpBridge', tagline: 'Local help, one bridge away.', loading: 'Loading…', retry: 'Retry', login: 'Log in', register: 'Create account',
@@ -65,6 +70,11 @@ const translations = {
     message: 'Message', send: 'Send', messageSent: 'Message sent.', noMessages: 'No messages yet.', locale: 'Language', logout: 'Log out',
     apiUrl: 'API endpoint', signedInAs: 'Signed in as', error: 'Something went wrong.', statusOpen: 'Open',
     statusMatched: 'Matched', statusCompleted: 'Completed', statusClosed: 'Closed',
+    profiles: 'Profiles', profileSearch: 'Search profiles', search: 'Search', editProfile: 'Edit profile', save: 'Save', saved: 'Saved.',
+    bio: 'Bio', supportedLanguages: 'Languages', residence: 'Residence', socialLinks: 'Social links', avatar: 'Avatar', header: 'Header', chooseImage: 'Choose image',
+    followers: 'Followers', following: 'Following', activity: 'Activity', completedCount: 'Completed', reviews: 'Reviews', averageRating: 'Average rating', requestsPosted: 'Requests', applicationsCount: 'Applications', posts: 'Posts', likes: 'Likes received',
+    follow: 'Follow', unfollow: 'Unfollow', block: 'Block', unblock: 'Unblock', report: 'Report', reportReason: 'Reason', reportDetails: 'Details (optional)', reportSent: 'Report sent.', confirmBlock: 'Block this user?', noProfiles: 'No profiles found.', noBio: 'No bio yet.', cancel: 'Cancel',
+    reasonSpam: 'Spam', reasonHarassment: 'Harassment', reasonImpersonation: 'Impersonation', reasonContent: 'Inappropriate content', reasonOther: 'Other', blockedUsers: 'Blocked users',
   },
   zh_CN: {
     appName: 'HelpBridge', tagline: '让身边的帮助跨越语言。', loading: '加载中…', retry: '重试', login: '登录', register: '注册', noAccount: '创建账户',
@@ -76,6 +86,7 @@ const translations = {
     completed: '求助已完成。', messages: '公开留言', message: '留言', send: '发送', messageSent: '留言已发送。', noMessages: '暂无留言。', locale: '显示语言',
     logout: '退出登录', apiUrl: 'API地址', signedInAs: '当前用户', error: '发生错误。', statusOpen: '招募中',
     statusMatched: '已匹配', statusCompleted: '已完成', statusClosed: '已结束',
+    profiles: '个人资料', profileSearch: '搜索用户', search: '搜索', editProfile: '编辑资料', save: '保存', saved: '已保存。', bio: '自我介绍', supportedLanguages: '可用语言', residence: '居住地', socialLinks: '社交账号', avatar: '头像', header: '封面', chooseImage: '选择图片', followers: '粉丝', following: '关注', activity: '活动记录', completedCount: '已完成', reviews: '评价', averageRating: '平均评分', requestsPosted: '求助', applicationsCount: '申请', posts: '帖子', likes: '获赞', follow: '关注', unfollow: '取消关注', block: '屏蔽', unblock: '取消屏蔽', report: '举报', reportReason: '举报原因', reportDetails: '详细说明（可选）', reportSent: '举报已提交。', confirmBlock: '要屏蔽此用户吗？', noProfiles: '未找到用户。', noBio: '暂无自我介绍。', cancel: '取消', reasonSpam: '垃圾信息', reasonHarassment: '骚扰', reasonImpersonation: '冒充', reasonContent: '不当内容', reasonOther: '其他', blockedUsers: '已屏蔽用户',
   },
   vi: {
     appName: 'HelpBridge', tagline: 'Kết nối bạn với sự trợ giúp gần đây.', loading: 'Đang tải…', retry: 'Thử lại', login: 'Đăng nhập', register: 'Đăng ký',
@@ -89,6 +100,7 @@ const translations = {
     message: 'Tin nhắn', send: 'Gửi', messageSent: 'Đã gửi tin nhắn.', noMessages: 'Chưa có tin nhắn.', locale: 'Ngôn ngữ hiển thị', logout: 'Đăng xuất',
     apiUrl: 'API kết nối', signedInAs: 'Đang đăng nhập', error: 'Đã xảy ra lỗi.', statusOpen: 'Đang tuyển',
     statusMatched: 'Đã ghép', statusCompleted: 'Hoàn tất', statusClosed: 'Đã đóng',
+    profiles: 'Hồ sơ', profileSearch: 'Tìm hồ sơ', search: 'Tìm kiếm', editProfile: 'Sửa hồ sơ', save: 'Lưu', saved: 'Đã lưu.', bio: 'Giới thiệu', supportedLanguages: 'Ngôn ngữ', residence: 'Nơi ở', socialLinks: 'Mạng xã hội', avatar: 'Ảnh đại diện', header: 'Ảnh bìa', chooseImage: 'Chọn ảnh', followers: 'Người theo dõi', following: 'Đang theo dõi', activity: 'Hoạt động', completedCount: 'Hoàn thành', reviews: 'Đánh giá', averageRating: 'Điểm trung bình', requestsPosted: 'Yêu cầu', applicationsCount: 'Ứng tuyển', posts: 'Bài đăng', likes: 'Lượt thích', follow: 'Theo dõi', unfollow: 'Bỏ theo dõi', block: 'Chặn', unblock: 'Bỏ chặn', report: 'Báo cáo', reportReason: 'Lý do', reportDetails: 'Chi tiết (không bắt buộc)', reportSent: 'Đã gửi báo cáo.', confirmBlock: 'Chặn người dùng này?', noProfiles: 'Không tìm thấy hồ sơ.', noBio: 'Chưa có giới thiệu.', cancel: 'Hủy', reasonSpam: 'Spam', reasonHarassment: 'Quấy rối', reasonImpersonation: 'Mạo danh', reasonContent: 'Nội dung không phù hợp', reasonOther: 'Khác', blockedUsers: 'Người dùng đã chặn',
   },
   ko: {
     appName: 'HelpBridge', tagline: '가까운 도움을 하나의 다리로 연결합니다.', loading: '불러오는 중…', retry: '다시 시도', login: '로그인', register: '회원가입',
@@ -101,6 +113,7 @@ const translations = {
     completed: '요청을 완료했습니다.', messages: '공개 메시지', message: '메시지', send: '보내기', messageSent: '메시지를 보냈습니다.', noMessages: '메시지가 없습니다.',
     locale: '표시 언어', logout: '로그아웃', apiUrl: 'API 주소', signedInAs: '로그인 사용자', error: '오류가 발생했습니다.',
     statusOpen: '모집 중', statusMatched: '매칭 완료', statusCompleted: '완료', statusClosed: '종료',
+    profiles: '프로필', profileSearch: '프로필 검색', search: '검색', editProfile: '프로필 편집', save: '저장', saved: '저장했습니다.', bio: '자기소개', supportedLanguages: '사용 가능 언어', residence: '거주지', socialLinks: 'SNS 연결', avatar: '프로필 이미지', header: '헤더 이미지', chooseImage: '이미지 선택', followers: '팔로워', following: '팔로잉', activity: '활동 실적', completedCount: '완료', reviews: '리뷰', averageRating: '평균 평점', requestsPosted: '요청', applicationsCount: '지원', posts: '게시물', likes: '받은 좋아요', follow: '팔로우', unfollow: '언팔로우', block: '차단', unblock: '차단 해제', report: '신고', reportReason: '신고 사유', reportDetails: '상세 내용 (선택)', reportSent: '신고했습니다.', confirmBlock: '이 사용자를 차단할까요?', noProfiles: '프로필을 찾을 수 없습니다.', noBio: '자기소개가 없습니다.', cancel: '취소', reasonSpam: '스팸', reasonHarassment: '괴롭힘', reasonImpersonation: '사칭', reasonContent: '부적절한 콘텐츠', reasonOther: '기타', blockedUsers: '차단한 사용자',
   },
 } as const;
 

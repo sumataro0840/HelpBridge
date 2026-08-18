@@ -11,6 +11,11 @@ import type {
   RegistrationPayload,
   ResourceResponse,
   User,
+  CurrentProfileResponse,
+  ProfileSearchResponse,
+  PublicProfile,
+  ReportReason,
+  UserSummary,
 } from '../types';
 
 interface ErrorBody {
@@ -64,6 +69,58 @@ class MobileApiClient {
     await this.request('/logout', { method: 'POST' });
   }
 
+  getCurrentProfile(): Promise<CurrentProfileResponse> {
+    return this.request<CurrentProfileResponse>('/profile');
+  }
+
+  updateCurrentProfile(form: FormData): Promise<CurrentProfileResponse> {
+    form.append('_method', 'PATCH');
+    return this.request<CurrentProfileResponse>('/profile', { method: 'POST', body: form });
+  }
+
+  listProfiles(query = ''): Promise<ProfileSearchResponse> {
+    const suffix = query.trim() ? `?q=${encodeURIComponent(query.trim())}` : '';
+    return this.request<ProfileSearchResponse>(`/profiles${suffix}`);
+  }
+
+  async getProfile(uid: string): Promise<PublicProfile> {
+    const response = await this.request<ResourceResponse<PublicProfile>>(`/profiles/${encodeURIComponent(uid)}`);
+    return response.data;
+  }
+
+  listFollowers(uid: string): Promise<PaginatedResponse<UserSummary>> {
+    return this.request<PaginatedResponse<UserSummary>>(`/profiles/${encodeURIComponent(uid)}/followers`);
+  }
+
+  listFollowing(uid: string): Promise<PaginatedResponse<UserSummary>> {
+    return this.request<PaginatedResponse<UserSummary>>(`/profiles/${encodeURIComponent(uid)}/following`);
+  }
+
+  listBlockedUsers(): Promise<PaginatedResponse<UserSummary>> {
+    return this.request<PaginatedResponse<UserSummary>>('/profile/blocked-users');
+  }
+
+  async toggleFollow(uid: string): Promise<{ following: boolean; followers_count: number }> {
+    const response = await this.request<ResourceResponse<{ following: boolean; followers_count: number }>>(
+      `/profiles/${encodeURIComponent(uid)}/follow`, { method: 'POST' },
+    );
+    return response.data;
+  }
+
+  async blockUser(uid: string): Promise<void> {
+    await this.request(`/profiles/${encodeURIComponent(uid)}/block`, { method: 'PUT' });
+  }
+
+  async unblockUser(uid: string): Promise<void> {
+    await this.request(`/profiles/${encodeURIComponent(uid)}/block`, { method: 'DELETE' });
+  }
+
+  async reportUser(uid: string, reason: ReportReason, details: string): Promise<void> {
+    await this.request(`/profiles/${encodeURIComponent(uid)}/reports`, {
+      method: 'POST', body: JSON.stringify({ reason, details: details.trim() || null }),
+    });
+  }
+
   listHelpRequests(): Promise<PaginatedResponse<HelpRequest>> {
     return this.request<PaginatedResponse<HelpRequest>>('/help-requests');
   }
@@ -111,7 +168,9 @@ class MobileApiClient {
   private async request<T = unknown>(path: string, init: RequestInit = {}, withToken = true): Promise<T> {
     const headers = new Headers(init.headers);
     headers.set('Accept', 'application/json');
-    headers.set('Content-Type', 'application/json');
+    if (!(init.body instanceof FormData)) {
+      headers.set('Content-Type', 'application/json');
+    }
     headers.set('Accept-Language', this.locale.replace('_', '-'));
     headers.set('X-HelpBridge-Locale', this.locale);
 

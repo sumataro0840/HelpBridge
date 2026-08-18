@@ -13,6 +13,7 @@ interface AuthContextValue {
   register(payload: Omit<RegistrationPayload, 'device_name'>): Promise<void>;
   logout(): Promise<void>;
   changeLocale(locale: LocaleCode): Promise<void>;
+  refreshUser(): Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -86,6 +87,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await storeLocale(nextLocale);
   }, []);
 
+  const refreshUser = useCallback(async () => {
+    setUser(await api.me());
+  }, []);
+
   const value = useMemo<AuthContextValue>(() => ({
     initializing,
     user,
@@ -94,7 +99,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     register,
     logout,
     changeLocale,
-  }), [changeLocale, initializing, locale, login, logout, register, user]);
+    refreshUser,
+  }), [changeLocale, initializing, locale, login, logout, refreshUser, register, user]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

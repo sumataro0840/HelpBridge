@@ -29,6 +29,8 @@ class UserProfileController extends Controller
 
     public function show(Request $request, User $user): JsonResponse
     {
+        abort_if($this->profiles->cannotView($request->user(), $user), 404);
+
         $profile = $this->profiles->publicProfile($user, $request->user());
         $messages = $this->profiles->publicMessages($user);
 

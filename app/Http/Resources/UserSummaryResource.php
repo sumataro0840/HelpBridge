@@ -15,6 +15,8 @@ class UserSummaryResource extends JsonResource
             'name' => $this->name,
             'role' => $this->role,
             'bio' => $this->bio,
+            'avatar_url' => $this->avatarUrl(),
+            'header_url' => $this->headerUrl(),
             'languages' => $this->languageList(),
             'residence_prefecture' => $this->residence_prefecture,
             'followers_count' => $this->whenCounted('followers'),

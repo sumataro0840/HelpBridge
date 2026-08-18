@@ -6,8 +6,10 @@ use App\Http\Controllers\Api\FollowController;
 use App\Http\Controllers\Api\HelpRequestController;
 use App\Http\Controllers\Api\MessageController;
 use App\Http\Controllers\Api\ProfileController;
+use App\Http\Controllers\Api\ProfileRelationshipController;
 use App\Http\Controllers\Api\ReviewController;
 use App\Http\Controllers\Api\UserProfileController;
+use App\Http\Controllers\Api\UserReportController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('throttle:10,1')->group(function (): void {
@@ -21,9 +23,17 @@ Route::middleware('auth:api')->group(function (): void {
 
     Route::get('/profile', [ProfileController::class, 'show'])->name('api.profile.show');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('api.profile.update');
+    Route::get('/profile/blocked-users', [ProfileRelationshipController::class, 'blocked'])->name('api.profile.blocked-users');
     Route::get('/profiles', [UserProfileController::class, 'index'])->name('api.profiles.index');
     Route::get('/profiles/{user:uid}', [UserProfileController::class, 'show'])->name('api.profiles.show');
     Route::post('/profiles/{user:uid}/follow', [FollowController::class, 'toggle'])->name('api.profiles.follow');
+    Route::get('/profiles/{user:uid}/followers', [ProfileRelationshipController::class, 'followers'])->name('api.profiles.followers');
+    Route::get('/profiles/{user:uid}/following', [ProfileRelationshipController::class, 'following'])->name('api.profiles.following');
+    Route::put('/profiles/{user:uid}/block', [ProfileRelationshipController::class, 'block'])->name('api.profiles.block');
+    Route::delete('/profiles/{user:uid}/block', [ProfileRelationshipController::class, 'unblock'])->name('api.profiles.unblock');
+    Route::post('/profiles/{user:uid}/reports', [UserReportController::class, 'store'])
+        ->middleware('throttle:5,1')
+        ->name('api.profiles.reports.store');
 
     Route::get('/help-requests/{help_request}/applications', [ApplicationController::class, 'index'])->name('api.applications.index');
     Route::post('/help-requests/{help_request}/applications', [ApplicationController::class, 'store'])->name('api.applications.store');

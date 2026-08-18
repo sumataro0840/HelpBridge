@@ -141,9 +141,9 @@ function ProfileCard({ profile, compact = false }: { profile: UserSummary; compa
             className="block rounded-lg border border-gray-200 bg-white p-4 shadow-sm transition hover:border-blue-300 hover:shadow"
         >
             <div className="flex items-center gap-3">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blue-100 font-bold text-blue-700">
-                    {profile.name.slice(0, 1)}
-                </div>
+                {profile.avatar_url
+                    ? <img src={profile.avatar_url} alt="" className="h-11 w-11 shrink-0 rounded-full object-cover" />
+                    : <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blue-100 font-bold text-blue-700">{profile.name.slice(0, 1)}</div>}
                 <div className="min-w-0">
                     <h3 className="truncate font-semibold text-gray-900">{profile.name}</h3>
                     <p className="truncate text-sm text-blue-700">{t('uid')}: {profile.uid}</p>

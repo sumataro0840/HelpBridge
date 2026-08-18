@@ -8,6 +8,7 @@ import { translate, type TranslationKey } from './src/i18n';
 import { AuthScreen } from './src/screens/AuthScreen';
 import { CreateRequestScreen } from './src/screens/CreateRequestScreen';
 import { ProfileScreen } from './src/screens/ProfileScreen';
+import { ProfilesScreen } from './src/screens/ProfilesScreen';
 import { RequestDetailScreen } from './src/screens/RequestDetailScreen';
 import { RequestListScreen } from './src/screens/RequestListScreen';
 import { colors } from './src/theme';
@@ -26,7 +27,7 @@ export default function App() {
   );
 }
 
-type Tab = 'requests' | 'create' | 'account';
+type Tab = 'requests' | 'create' | 'profiles' | 'account';
 
 function Root() {
   const { initializing, user, locale } = useAuth();
@@ -51,11 +52,13 @@ function Root() {
       <View style={styles.content}>
         {tab === 'requests' ? <RequestListScreen onSelect={(request) => setSelectedRequestId(request.id)} /> : null}
         {tab === 'create' ? <CreateRequestScreen onCreated={(request: HelpRequest) => setSelectedRequestId(request.id)} /> : null}
+        {tab === 'profiles' ? <ProfilesScreen /> : null}
         {tab === 'account' ? <ProfileScreen /> : null}
       </View>
       <View style={styles.tabs}>
         <TabButton active={tab === 'requests'} label={t('requests')} onPress={() => setTab('requests')} />
         <TabButton active={tab === 'create'} label={t('create')} onPress={() => setTab('create')} />
+        <TabButton active={tab === 'profiles'} label={t('profiles')} onPress={() => setTab('profiles')} />
         <TabButton active={tab === 'account'} label={t('account')} onPress={() => setTab('account')} />
       </View>
     </View>

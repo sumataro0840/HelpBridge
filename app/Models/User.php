@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
 
 class User extends Authenticatable
 {
@@ -41,6 +42,8 @@ class User extends Authenticatable
         'residence_prefecture',
         'languages',
         'bio',
+        'avatar_path',
+        'header_path',
         'social_links',
     ];
 
@@ -114,6 +117,11 @@ class User extends Authenticatable
         return $this->hasMany(Message::class, 'sender_id');
     }
 
+    public function apiTokens(): HasMany
+    {
+        return $this->hasMany(ApiToken::class);
+    }
+
     public function writtenReviews(): HasMany
     {
         return $this->hasMany(Review::class, 'reviewer_id');
@@ -159,9 +167,49 @@ class User extends Authenticatable
         return $this->hasMany(UserFollow::class, 'following_id');
     }
 
+    public function blockedUsers(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'user_blocks', 'blocker_id', 'blocked_id')->withTimestamps();
+    }
+
+    public function blockedByUsers(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'user_blocks', 'blocked_id', 'blocker_id')->withTimestamps();
+    }
+
+    public function reportsMade(): HasMany
+    {
+        return $this->hasMany(UserReport::class, 'reporter_id');
+    }
+
+    public function reportsReceived(): HasMany
+    {
+        return $this->hasMany(UserReport::class, 'reported_user_id');
+    }
+
     public function isFollowing(User $user): bool
     {
         return $this->following()->whereKey($user->id)->exists();
+    }
+
+    public function hasBlocked(User $user): bool
+    {
+        return $this->blockedUsers()->whereKey($user->id)->exists();
+    }
+
+    public function hasBlockRelationshipWith(User $user): bool
+    {
+        return $this->hasBlocked($user) || $user->hasBlocked($this);
+    }
+
+    public function avatarUrl(): ?string
+    {
+        return $this->profileImageUrl($this->avatar_path);
+    }
+
+    public function headerUrl(): ?string
+    {
+        return $this->profileImageUrl($this->header_path);
     }
 
     /**
@@ -173,5 +221,10 @@ class User extends Authenticatable
             ->filter(fn ($url): bool => is_string($url) && filled($url))
             ->map(fn (string $url): string => $url)
             ->all();
+    }
+
+    private function profileImageUrl(?string $path): ?string
+    {
+        return filled($path) ? url(Storage::disk('public')->url($path)) : null;
     }
 }

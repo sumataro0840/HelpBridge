@@ -174,3 +174,31 @@ At the end of each task, report:
 - Tests executed
 - Test results
 - Remaining risks or follow-up items
+
+## Long-running Codex workflow
+
+For work expected to span multiple phases or sessions, read
+`docs/codex/long-running-workflow.md` before changing code.
+
+- Keep one active run note under `docs/agent-runs/`.
+- Separate Research, Implementation, and Verification in the run note.
+- Update Current State and Next Step before a handoff or interruption.
+- Use `sh scripts/check.sh fast` during iteration and
+  `sh scripts/check.sh full` before reporting completion.
+- Do not treat skipped checks as passing checks.
+- External deploys, app-store submissions, destructive Git operations, and
+  dependency upgrades outside the task scope require explicit user approval.
+
+## Long-running Codex workflow
+
+For work expected to span multiple phases or sessions, read
+`docs/codex/long-running-workflow.md` before changing code.
+
+- Keep one active run note under `docs/agent-runs/`.
+- Separate Research, Implementation, and Verification in the run note.
+- Update Current State and Next Step before a handoff or interruption.
+- Use `sh scripts/check.sh fast` during iteration and
+  `sh scripts/check.sh full` before reporting completion.
+- Do not treat skipped checks as passing checks.
+- External deploys, app-store submissions, destructive Git operations, and
+  dependency upgrades outside the task scope require explicit user approval.

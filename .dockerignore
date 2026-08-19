@@ -1,4 +1,6 @@
 .git
+.github
+.codex
 .idea
 .vscode
 node_modules
@@ -6,6 +8,10 @@ vendor
 .env
 .env.*
 !.env.example
+mobile
+ios
+docs
+tests
 storage/logs/*
 storage/framework/cache/*
 storage/framework/sessions/*
@@ -18,5 +24,4 @@ public/storage
 *.zip
 .phpunit.cache
 .phpunit.result.cache
-tests
 docker-compose.yml

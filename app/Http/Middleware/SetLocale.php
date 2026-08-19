@@ -15,8 +15,16 @@ class SetLocale
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $locale = $request->user()?->preferred_locale
-            ?? $request->session()->get('locale')
+        $user = $request->hasSession()
+            ? $request->user()
+            : $request->user('api');
+
+        $requestedLocale = $request->header('X-HelpBridge-Locale');
+
+        $locale = (Locale::isSupported($requestedLocale) ? $requestedLocale : null)
+            ?? $user?->preferred_locale
+            ?? ($request->hasSession() ? $request->session()->get('locale') : null)
+            ?? $this->fromAcceptLanguage($request->header('Accept-Language'))
             ?? Locale::DEFAULT;
 
         if (! Locale::isSupported($locale)) {
@@ -26,5 +34,27 @@ class SetLocale
         App::setLocale($locale);
 
         return $next($request);
+    }
+
+    private function fromAcceptLanguage(?string $header): ?string
+    {
+        if (blank($header)) {
+            return null;
+        }
+
+        $candidate = str_replace('-', '_', trim(explode(';', explode(',', $header)[0])[0]));
+
+        if (Locale::isSupported($candidate)) {
+            return $candidate;
+        }
+
+        return match (strtolower(explode('_', $candidate)[0])) {
+            'ja' => 'ja',
+            'en' => 'en',
+            'zh' => 'zh_CN',
+            'vi' => 'vi',
+            'ko' => 'ko',
+            default => null,
+        };
     }
 }

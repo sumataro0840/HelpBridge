@@ -16,6 +16,21 @@ class ReviewResource extends JsonResource
             'reviewee_id' => $this->reviewee_id,
             'rating' => $this->rating,
             'comment' => $this->comment,
+            'created_at' => $this->created_at?->toISOString(),
+            'reviewer' => $this->whenLoaded('reviewer', fn (): array => [
+                'id' => $this->reviewer->id,
+                'uid' => $this->reviewer->uid,
+                'name' => $this->reviewer->name,
+            ]),
+            'reviewee' => $this->whenLoaded('reviewee', fn (): array => [
+                'id' => $this->reviewee->id,
+                'uid' => $this->reviewee->uid,
+                'name' => $this->reviewee->name,
+            ]),
+            'permissions' => [
+                'update' => $request->user()?->can('update', $this->resource) ?? false,
+                'delete' => $request->user()?->can('delete', $this->resource) ?? false,
+            ],
         ];
     }
 }

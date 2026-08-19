@@ -13,7 +13,7 @@ class ApplicationRepository implements ApplicationRepositoryInterface
     public function forHelpRequest(HelpRequest $helpRequest, int $perPage = 10): LengthAwarePaginator
     {
         return $helpRequest->applications()
-            ->with('helper')
+            ->with(['helper', 'helpRequest'])
             ->latest()
             ->paginate($perPage);
     }

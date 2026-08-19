@@ -1,0 +1,51 @@
+{
+  "expo": {
+    "name": "HelpBridge",
+    "slug": "helpbridge",
+    "version": "1.0.0",
+    "scheme": "helpbridge",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.helpbridge.mobile",
+      "config": {
+        "usesNonExemptEncryption": false
+      },
+      "infoPlist": {
+        "NSAppTransportSecurity": {
+          "NSAllowsLocalNetworking": true
+        }
+      }
+    },
+    "android": {
+      "package": "com.helpbridge.mobile",
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      [
+        "expo-secure-store",
+        {
+          "configureAndroidBackup": true,
+          "faceIDPermission": "Allow HelpBridge to use Face ID to protect your sign-in."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "HelpBridge uses your photos only when you select a profile image."
+        }
+      ]
+    ]
+  }
+}

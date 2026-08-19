@@ -14,6 +14,10 @@ class UserFollowService
             throw new InvalidArgumentException('Users cannot follow themselves.');
         }
 
+        if ($follower->hasBlockRelationshipWith($following)) {
+            throw new InvalidArgumentException('Blocked users cannot follow each other.');
+        }
+
         if ($follower->isFollowing($following)) {
             $follower->following()->detach($following->id);
 
